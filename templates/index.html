@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KNN Word Classifier</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="grid-bg"></div>
+    <div class="scanline"></div>
+
+    <main class="container">
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top">
+                <div class="badge">
+                    <span class="badge-dot"></span>
+                    <span>KNN · WORDNET · ML</span>
+                </div>
+                <div class="version-tag">v1.0</div>
+            </div>
+
+            <h1 class="title">
+                Word<br>
+                <em>Classifier</em>
+            </h1>
+
+            <p class="desc">
+                Phân loại cặp từ <strong>đồng nghĩa</strong> hoặc <strong>trái nghĩa</strong>
+                bằng thuật toán K-Nearest Neighbors kết hợp WordNet.
+            </p>
+        </header>
+
+        <!-- Input Card -->
+        <section class="card">
+            <div class="card-label">INPUT</div>
+
+            <div class="input-row">
+                <div class="field">
+                    <label for="word1">Từ gốc</label>
+                    <div class="input-wrap">
+                        <span class="input-prefix">W1</span>
+                        <input type="text" id="word1" placeholder="happy" autocomplete="off" spellcheck="false">
+                    </div>
+                </div>
+
+                <div class="divider-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </div>
+
+                <div class="field">
+                    <label for="word2">Từ so sánh</label>
+                    <div class="input-wrap">
+                        <span class="input-prefix">W2</span>
+                        <input type="text" id="word2" placeholder="joyful" autocomplete="off" spellcheck="false">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-analyze" onclick="predict()">
+                <span class="btn-text">Phân tích</span>
+                <span class="btn-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                </span>
+            </button>
+        </section>
+
+        <!-- Result -->
+        <section id="result-section" class="result-section hidden">
+            <div class="result-card" id="result-card">
+                <div class="result-label">KẾT QUẢ</div>
+                <div class="result-content">
+                    <div class="result-badge" id="result-badge"></div>
+                    <div class="result-words" id="result-words"></div>
+                </div>
+                <div class="prob-bar-wrap">
+                    <div class="prob-bar-labels">
+                        <span>Trái nghĩa</span>
+                        <span>Đồng nghĩa</span>
+                    </div>
+                    <div class="prob-track">
+                        <div class="prob-fill-antonym" id="prob-antonym"></div>
+                        <div class="prob-fill-synonym" id="prob-synonym"></div>
+                    </div>
+                    <div class="prob-values">
+                        <span id="prob-val-antonym">0%</span>
+                        <span id="prob-val-synonym">0%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error -->
+        <div id="error-box" class="error-box hidden">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="error-msg"></span>
+        </div>
+
+        <!-- Dataset -->
+        <section class="dataset">
+            <div class="dataset-header">
+                <span class="dataset-label">DATASET MẪU</span>
+                <span class="dataset-count">10 cặp từ</span>
+            </div>
+
+            <div class="pairs-grid">
+                <div class="pair-group">
+                    <div class="pair-group-title synonym-title">
+                        <span class="dot-green"></span> Đồng nghĩa
+                    </div>
+                    <div class="pair-list">
+                        <div class="pair-item" onclick="fillPair('happy','joyful')">happy ↔ joyful</div>
+                        <div class="pair-item" onclick="fillPair('good','excellent')">good ↔ excellent</div>
+                        <div class="pair-item" onclick="fillPair('big','large')">big ↔ large</div>
+                        <div class="pair-item" onclick="fillPair('small','tiny')">small ↔ tiny</div>
+                        <div class="pair-item" onclick="fillPair('fast','quick')">fast ↔ quick</div>
+                    </div>
+                </div>
+
+                <div class="pair-group">
+                    <div class="pair-group-title antonym-title">
+                        <span class="dot-red"></span> Trái nghĩa
+                    </div>
+                    <div class="pair-list">
+                        <div class="pair-item" onclick="fillPair('happy','sad')">happy ↔ sad</div>
+                        <div class="pair-item" onclick="fillPair('good','bad')">good ↔ bad</div>
+                        <div class="pair-item" onclick="fillPair('big','small')">big ↔ small</div>
+                        <div class="pair-item" onclick="fillPair('hot','cold')">hot ↔ cold</div>
+                        <div class="pair-item" onclick="fillPair('love','hate')">love ↔ hate</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            KNN Word Classifier · Flask + NLTK WordNet + scikit-learn
+        </footer>
+
+    </main>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
